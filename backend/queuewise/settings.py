@@ -9,7 +9,13 @@ SECRET_KEY = os.getenv(
     "django-insecure-queuewise-local-dev-key-change-in-production",
 )
 
-DEBUG = os.getenv("DJANGO_DEBUG", "true").lower() in ("1", "true", "yes")
+IS_VERCEL = bool(os.getenv("VERCEL"))
+
+DEBUG = os.getenv("DJANGO_DEBUG", "false" if IS_VERCEL else "true").lower() in (
+    "1",
+    "true",
+    "yes",
+)
 
 ALLOWED_HOSTS = [
     h.strip()
@@ -75,8 +81,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "queuewise.wsgi.application"
 ASGI_APPLICATION = "queuewise.asgi.application"
-
-IS_VERCEL = bool(os.getenv("VERCEL"))
 
 DATABASES = {
     "default": {
