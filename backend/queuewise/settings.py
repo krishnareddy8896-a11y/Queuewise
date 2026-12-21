@@ -52,6 +52,8 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+if os.getenv("VERCEL"):
+    MIDDLEWARE.insert(1, "api.middleware.VercelSQLiteBootstrapMiddleware")
 
 ROOT_URLCONF = "queuewise.urls"
 
