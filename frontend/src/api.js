@@ -59,6 +59,16 @@ export function extractErrorMessage(data, fallback = 'Something went wrong. Plea
  * No screen calls fetch() directly or reads a cookie by name.
  */
 export async function apiFetch(path, options = {}) {
+  if (!BASE_URL) {
+    const configErr = new Error(
+      'Backend API URL is not configured (VITE_API_BASE_URL is missing). ' +
+        'Set VITE_API_BASE_URL to your deployed Django backend URL in Vercel Environment Variables and redeploy.',
+    )
+    configErr.isConfigError = true
+    configErr.status = 0
+    throw configErr
+  }
+
   const token = getAccessToken()
   const headers = {
     ...(options.headers || {}),

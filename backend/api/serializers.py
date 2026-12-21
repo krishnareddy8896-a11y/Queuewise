@@ -1,3 +1,4 @@
+import os
 from django.utils import timezone
 from rest_framework import serializers
 from .models import (
@@ -186,16 +187,17 @@ class CounterServiceSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         if not validated_data.get("image_url"):
+            image_base = f"{os.getenv('PUBLIC_FRONTEND_URL', 'http://localhost:3000').rstrip('/')}/images"
             category_images = {
-                "Certificates": "http://localhost:3000/images/archival-certificate.jpg",
-                "Licences": "http://localhost:3000/images/licences-permit.jpg",
-                "Property & Tax": "http://localhost:3000/images/property-tax.jpg",
-                "Health Services": "http://localhost:3000/images/health-services.jpg",
-                "Pension Services": "http://localhost:3000/images/senior-citizen-id.jpg",
+                "Certificates": f"{image_base}/archival-certificate.jpg",
+                "Licences": f"{image_base}/licences-permit.jpg",
+                "Property & Tax": f"{image_base}/property-tax.jpg",
+                "Health Services": f"{image_base}/health-services.jpg",
+                "Pension Services": f"{image_base}/senior-citizen-id.jpg",
             }
             validated_data["image_url"] = category_images.get(
                 validated_data.get("category"),
-                "http://localhost:3000/images/archival-certificate.jpg",
+                f"{image_base}/archival-certificate.jpg",
             )
         return super().create(validated_data)
 

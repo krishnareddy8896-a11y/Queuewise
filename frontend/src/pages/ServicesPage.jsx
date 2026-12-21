@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
   FiClock,
@@ -9,7 +9,7 @@ import {
   FiUsers,
   FiZap,
 } from 'react-icons/fi'
-import { apiFetch, extractErrorMessage } from '../api'
+import { apiFetch, clearTokens, extractErrorMessage } from '../api'
 import { useUser } from '../context/UserContext'
 import { CATEGORIES, MODES, formatCurrency } from '../utils/format'
 import LoadingView from '../components/LoadingView'
@@ -32,8 +32,9 @@ const SORT_OPTIONS = [
 ]
 
 export default function ServicesPage() {
-  const { isAuthenticated, isUserLoaded } = useUser()
+  const { isAuthenticated, isUserLoaded, loadProfile } = useUser()
   const [searchParams, setSearchParams] = useSearchParams()
+  const latestReqId = useRef(0)
 
   const category = searchParams.get('category') || ''
   const department = searchParams.get('department') || ''
@@ -118,7 +119,8 @@ export default function ServicesPage() {
   }, [])
 
   // Fetch wrapped paginated service list
-  const fetchServices = useCallback(async () => {
+  const fetchServices = useCallback(async (didRetryAuth = false) => {
+    const reqId = ++latestReqId.current
     setLoading(true)
     setError(null)
     const params = new URLSearchParams()
@@ -132,6 +134,24 @@ export default function ServicesPage() {
 
     try {
       const res = await apiFetch(`/api/services/?${params.toString()}`)
+      if (reqId !== latestReqId.current) return
+
+      // If a stale page number (e.g. page=11 after logging out to 48 services)
+      // returns 404 Invalid page, reset cleanly to page 1 instead of failing.
+      if (res.status === 404 && page > 1) {
+        const next = new URLSearchParams(searchParams)
+        next.delete('page')
+        setSearchParams(next, { replace: true })
+        return
+      }
+
+      // If a stale/broken token causes 401 on the public list, clear it and retry once.
+      if (res.status === 401 && !didRetryAuth) {
+        clearTokens()
+        await loadProfile()
+        return fetchServices(true)
+      }
+
       if (!res.ok) {
         setError(extractErrorMessage(res.data, 'Could not load services.'))
         setServicesData(null)
@@ -139,12 +159,15 @@ export default function ServicesPage() {
         setServicesData(res.data)
       }
     } catch (err) {
+      if (reqId !== latestReqId.current) return
       setError(err.message)
       setServicesData(null)
     } finally {
-      setLoading(false)
+      if (reqId === latestReqId.current) {
+        setLoading(false)
+      }
     }
-  }, [page, category, department, mode, rating, ordering, search])
+  }, [page, category, department, mode, rating, ordering, search, searchParams, setSearchParams, loadProfile])
 
   useEffect(() => {
     fetchDepartments()
@@ -153,9 +176,14 @@ export default function ServicesPage() {
   useEffect(() => {
     if (isUserLoaded) {
       fetchPriority()
+    }
+  }, [isUserLoaded, isAuthenticated, fetchPriority])
+
+  useEffect(() => {
+    if (isUserLoaded) {
       fetchServices()
     }
-  }, [isUserLoaded, isAuthenticated, fetchPriority, fetchServices])
+  }, [isUserLoaded, isAuthenticated, fetchServices])
 
   const handleSearchSubmit = e => {
     e.preventDefault()
