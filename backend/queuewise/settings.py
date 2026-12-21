@@ -86,13 +86,16 @@ _database_url = os.getenv("DATABASE_URL", "").strip()
 if _database_url:
     import dj_database_url
 
-    DATABASES = {
-        "default": dj_database_url.parse(
-            _database_url,
-            conn_max_age=600,
-            ssl_require=IS_VERCEL or _database_url.startswith(("postgres://", "postgresql://")),
-        )
-    }
+    db_cfg = dj_database_url.parse(
+        _database_url,
+        conn_max_age=0 if IS_VERCEL else 600,
+        ssl_require=IS_VERCEL or _database_url.startswith(("postgres://", "postgresql://")),
+    )
+    # Safe defaults for Supabase Supavisor transaction pooler (port 6543) + psycopg3
+    db_cfg["DISABLE_SERVER_SIDE_CURSORS"] = True
+    if ":6543" in _database_url:
+        db_cfg.setdefault("OPTIONS", {})["prepare_threshold"] = None
+    DATABASES = {"default": db_cfg}
 else:
     DATABASES = {
         "default": {

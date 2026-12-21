@@ -26,6 +26,14 @@ def ensure_vercel_sqlite_ready():
         if not Service.objects.exists():
             call_command("seed_services", "--with-bookings", verbosity=0)
 
+        # Defense in depth on Supabase Postgres: lock down public Django tables from Data API access.
+        # Django connects as the database owner role, so it is unaffected by RLS.
+        if connection.vendor == "postgresql":
+            with connection.cursor() as cursor:
+                for tbl in connection.introspection.table_names():
+                    quoted = connection.ops.quote_name(tbl)
+                    cursor.execute(f"ALTER TABLE public.{quoted} ENABLE ROW LEVEL SECURITY")
+
         _bootstrapped = True
 
 
