@@ -1,6 +1,11 @@
 import Cookies from 'js-cookie'
 
-export const BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
+const DEFAULT_DEPLOYED_API = 'https://queuewise-7t76.vercel.app'
+const isVercelHost =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
+
+export const BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || (isVercelHost ? DEFAULT_DEPLOYED_API : '')
 export const apiUrl = path => `${BASE_URL}${path}`
 
 const ACCESS_TOKEN_KEY = 'jwt_token'

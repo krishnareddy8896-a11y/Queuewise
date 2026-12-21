@@ -11,7 +11,10 @@ from api.models import Booking, SLOT_TIMES, Service, User
 
 PRIORITY_IDS = {4, 18, 25, 33, 45, 51}
 
-IMAGE_BASE = f"{os.getenv('PUBLIC_FRONTEND_URL', 'http://localhost:3000').rstrip('/')}/images"
+_DEFAULT_FRONTEND_URL = (
+    "https://queuewise-1ezz.vercel.app" if os.getenv("VERCEL") else "http://localhost:3000"
+)
+IMAGE_BASE = f"{os.getenv('PUBLIC_FRONTEND_URL', _DEFAULT_FRONTEND_URL).rstrip('/')}/images"
 
 # Exact realistic civic certificate & desk photo per service (served from frontend/public/images).
 SERVICE_IMAGES = {

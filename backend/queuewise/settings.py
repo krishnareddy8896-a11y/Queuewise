@@ -15,13 +15,16 @@ ALLOWED_HOSTS = [
     h.strip()
     for h in os.getenv(
         "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1",
+        "localhost,127.0.0.1,.vercel.app,queuewise-7t76.vercel.app",
     ).split(",")
     if h.strip()
 ]
 _render_host = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
 if _render_host and _render_host not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(_render_host)
+_vercel_host = os.getenv("VERCEL_URL", "").strip()
+if _vercel_host and _vercel_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_vercel_host)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -71,10 +74,12 @@ TEMPLATES = [
 WSGI_APPLICATION = "queuewise.wsgi.application"
 ASGI_APPLICATION = "queuewise.asgi.application"
 
+IS_VERCEL = bool(os.getenv("VERCEL"))
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": Path("/tmp/db.sqlite3") if IS_VERCEL else (BASE_DIR / "db.sqlite3"),
         "OPTIONS": {
             "timeout": 20,
         },
@@ -98,20 +103,23 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "api.User"
 
-# CORS: allow local Vite dev server and deployed Vercel frontend
+# CORS: allow local Vite dev server and deployed Vercel frontends
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         "CORS_ALLOWED_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000,https://queuewise-t1p1.vercel.app",
+        "http://localhost:3000,http://127.0.0.1:3000,https://queuewise-1ezz.vercel.app,https://queuewise-t1p1.vercel.app",
     ).split(",")
     if origin.strip()
+]
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.vercel\.app$",
 ]
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         "CSRF_TRUSTED_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000,https://queuewise-t1p1.vercel.app",
+        "http://localhost:3000,http://127.0.0.1:3000,https://queuewise-1ezz.vercel.app,https://queuewise-t1p1.vercel.app,https://*.vercel.app",
     ).split(",")
     if origin.strip()
 ]

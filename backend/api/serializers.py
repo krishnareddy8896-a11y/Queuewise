@@ -187,7 +187,12 @@ class CounterServiceSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         if not validated_data.get("image_url"):
-            image_base = f"{os.getenv('PUBLIC_FRONTEND_URL', 'http://localhost:3000').rstrip('/')}/images"
+            default_frontend = (
+                "https://queuewise-1ezz.vercel.app"
+                if os.getenv("VERCEL")
+                else "http://localhost:3000"
+            )
+            image_base = f"{os.getenv('PUBLIC_FRONTEND_URL', default_frontend).rstrip('/')}/images"
             category_images = {
                 "Certificates": f"{image_base}/archival-certificate.jpg",
                 "Licences": f"{image_base}/licences-permit.jpg",
