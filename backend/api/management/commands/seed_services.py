@@ -4,7 +4,8 @@ import os
 import random
 
 from django.core.management.base import BaseCommand
-from django.db import transaction
+from django.core.management.color import no_style
+from django.db import connection, transaction
 from django.utils import timezone
 
 from api.models import Booking, SLOT_TIMES, Service, User
@@ -243,6 +244,13 @@ class Command(BaseCommand):
             )
             svc.save()
             created_services.append(svc)
+
+        # Keep PostgreSQL primary-key sequences in sync after inserting explicit service IDs.
+        sequence_sql = connection.ops.sequence_reset_sql(no_style(), [Service])
+        if sequence_sql:
+            with connection.cursor() as cursor:
+                for sql in sequence_sql:
+                    cursor.execute(sql)
 
         self.stdout.write(
             self.style.SUCCESS(

@@ -58,7 +58,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
-if os.getenv("VERCEL"):
+if os.getenv("VERCEL") or os.getenv("DATABASE_URL"):
     MIDDLEWARE.insert(1, "api.middleware.VercelSQLiteBootstrapMiddleware")
 
 ROOT_URLCONF = "queuewise.urls"
@@ -82,15 +82,27 @@ TEMPLATES = [
 WSGI_APPLICATION = "queuewise.wsgi.application"
 ASGI_APPLICATION = "queuewise.asgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": Path("/tmp/db.sqlite3") if IS_VERCEL else (BASE_DIR / "db.sqlite3"),
-        "OPTIONS": {
-            "timeout": 20,
-        },
+_database_url = os.getenv("DATABASE_URL", "").strip()
+if _database_url:
+    import dj_database_url
+
+    DATABASES = {
+        "default": dj_database_url.parse(
+            _database_url,
+            conn_max_age=600,
+            ssl_require=IS_VERCEL or _database_url.startswith(("postgres://", "postgresql://")),
+        )
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": Path("/tmp/db.sqlite3") if IS_VERCEL else (BASE_DIR / "db.sqlite3"),
+            "OPTIONS": {
+                "timeout": 20,
+            },
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {
