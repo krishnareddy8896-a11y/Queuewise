@@ -506,20 +506,18 @@ export default function ServicesPage() {
               <FiSearch size={30} color="#64748b" />
               <h3 className="center-state-title">No services found</h3>
               <p className="center-state-text">
-                {category === 'Pension Services'
-                  ? 'The server answered 200 OK — there are currently zero services listed under Pension Services (intentional).'
-                  : (() => {
-                      const active = [
-                        category && `Category "${category}"`,
-                        department && `Department "${department}"`,
-                        mode && `Mode "${mode}"`,
-                        rating && `Rating ${rating}+`,
-                        search && `Search "${search}"`,
-                      ].filter(Boolean)
-                      return active.length > 0
-                        ? `No services match the combined filters: ${active.join(' + ')}. Try removing one filter above.`
-                        : 'Try clearing some filters or searching with a different keyword.'
-                    })()}
+                {(() => {
+                  const active = [
+                    category && `Category "${category}"`,
+                    department && `Department "${department}"`,
+                    mode && `Mode "${mode}"`,
+                    rating && `Rating ${rating}+`,
+                    search && `Search "${search}"`,
+                  ].filter(Boolean)
+                  return active.length > 0
+                    ? `No services match the combined filters: ${active.join(' + ')}. Try removing one filter above.`
+                    : 'Try clearing some filters or searching with a different keyword.'
+                })()}
               </p>
               {hasActiveFilters && (
                 <button type="button" className="btn btn-secondary" onClick={clearFilters}>

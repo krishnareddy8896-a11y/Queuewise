@@ -29,10 +29,10 @@ class QueueWiseAPITests(TestCase):
         self.assertEqual(res.status_code, 200)
         return res.data["access"], res.data["refresh"]
 
-    def test_visitor_sees_48_services_and_member_sees_54(self):
+    def test_visitor_sees_50_services_and_member_sees_56(self):
         res_anon = self.client.get("/api/services/")
         self.assertEqual(res_anon.status_code, 200)
-        self.assertEqual(res_anon.data["count"], 48)
+        self.assertEqual(res_anon.data["count"], 50)
         self.assertIn("results", res_anon.data)
         self.assertEqual(len(res_anon.data["results"]), 5)
         self.assertIn("imageUrl", res_anon.data["results"][0])
@@ -42,7 +42,7 @@ class QueueWiseAPITests(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
         res_auth = self.client.get("/api/services/")
         self.assertEqual(res_auth.status_code, 200)
-        self.assertEqual(res_auth.data["count"], 54)
+        self.assertEqual(res_auth.data["count"], 56)
 
     def test_priority_desks_rules(self):
         # Visitor asking for priority strip gets 401
@@ -70,16 +70,16 @@ class QueueWiseAPITests(TestCase):
             depts.data, ["Health", "Municipal", "Revenue", "Social Welfare", "Transport"]
         )
 
-        # Pension Services returns 0 with 200 OK
+        # Pension Services returns the 2 seeded pension services with 200 OK
         pension = self.client.get("/api/services/?category=Pension+Services")
         self.assertEqual(pension.status_code, 200)
-        self.assertEqual(pension.data["count"], 0)
-        self.assertEqual(pension.data["results"], [])
+        self.assertEqual(pension.data["count"], 2)
+        self.assertEqual(len(pension.data["results"]), 2)
 
         # Unknown query param silently ignored
         nonsense = self.client.get("/api/services/?nonsense=xyz")
         self.assertEqual(nonsense.status_code, 200)
-        self.assertEqual(nonsense.data["count"], 48)
+        self.assertEqual(nonsense.data["count"], 50)
 
         # Availability returns exactly 8 slots with no 13:00
         today = timezone.localdate().isoformat()

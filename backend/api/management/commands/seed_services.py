@@ -49,6 +49,9 @@ SERVICE_IMAGES = {
     49: f"{IMAGE_BASE}/senior-citizen-id.jpg",
     50: f"{IMAGE_BASE}/archival-certificate.jpg",
     54: f"{IMAGE_BASE}/licences-permit.jpg",
+    # Pension Services (2)
+    55: f"{IMAGE_BASE}/senior-citizen-id.jpg",
+    56: f"{IMAGE_BASE}/archival-certificate.jpg",
 }
 
 CATEGORY_DEFAULT_IMAGES = {
@@ -68,7 +71,7 @@ def image_url_for(sid, category):
 # 16..29 -> Licences (14)          [priority: 18, 25]
 # 30..42 -> Property & Tax (13)    [priority: 33]
 # 43..54 -> Health Services (12)   [priority: 45, 51]
-# Pension Services -> 0 (intentional!)
+# 55..56 -> Pension Services (2)
 SEED_SERVICES = [
     # --- Certificates (15) ---
     (1, "Income Certificate — annual renewal", "Revenue", "Certificates", "100.00", 15, 8, 4.4, "In Person"),
@@ -131,6 +134,10 @@ SEED_SERVICES = [
     (52, "Mental Health Helpline Intake", "Health", "Health Services", "0.00", 30, 6, 4.6, "Online"),
     (53, "Ayush & Wellness Clinic Booking", "Health", "Health Services", "100.00", 20, 8, 4.2, "In Person"),
     (54, "Ambulance Subsidised Pass Renewal", "Social Welfare", "Health Services", "50.00", 15, 8, 4.4, "Online"),
+
+    # --- Pension Services (2) ---
+    (55, "Old Age Pension — new application", "Social Welfare", "Pension Services", "0.00", 20, 8, 4.6, "In Person"),
+    (56, "Monthly Pension Life Certificate — renewal", "Social Welfare", "Pension Services", "0.00", 15, 10, 4.7, "Online"),
 ]
 
 
